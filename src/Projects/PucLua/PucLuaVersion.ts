@@ -1,12 +1,37 @@
+/*
+** The MIT License (MIT)
+**
+** Copyright (c) 2025 - 2026 luau-project           [https://github.com/luau-project/setup-lua](https://github.com/luau-project/setup-lua)
+** Copyright (c) 2026 - 2026 setup-lua contributors [https://github.com/luau-project/setup-lua](https://github.com/luau-project/setup-lua)
+**
+** Permission is hereby granted, free of charge, to any person obtaining a copy
+** of this software and associated documentation files (the "Software"), to deal
+** in the Software without restriction, including without limitation the rights
+** to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+** copies of the Software, and to permit persons to whom the Software is
+** furnished to do so, subject to the following conditions:
+**
+** The above copyright notice and this permission notice shall be included in all
+** copies or substantial portions of the Software.
+**
+** THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+** IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+** FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+** AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+** LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+** OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+** SOFTWARE.
+*/
+
 import { compareVersions } from "../../Util/CompareVersions";
 
-const LATEST_LUA_RELEASE_VERSION = "5.5.0";
+const LATEST_LUA_RELEASE_VERSION = "5.5.1";
 
 const CONVERT_LUA_RELEASE_VERSION: {[key: string]: string} = {
     "5.1": "5.1.5",
     "5.2": "5.2.4",
     "5.3": "5.3.6",
-    "5.4": "5.4.8",
+    "5.4": "5.4.9",
     "5.5": LATEST_LUA_RELEASE_VERSION
 };
 
@@ -21,7 +46,9 @@ interface LuaVersionInfo {
 }
 
 const LUA_RELEASES: {[key: string]: LuaVersionInfo} = {
+    "5.5.1": { "version": "5.5.1", "hash": { "algorithm": "sha256", "value": "1c4b4068d67061f2a2231ad2b5422e77acea1487ea9890f6320af614f4373dce"} },
     "5.5.0": { "version": "5.5.0", "hash": { "algorithm": "sha256", "value": "57ccc32bbbd005cab75bcc52444052535af691789dba2b9016d5c50640d68b3d"} },
+    "5.4.9": { "version": "5.4.9", "hash": { "algorithm": "sha256", "value": "2335b6c582a52654f94612bf10d2f4672805d05329aa6568b1d8cd9e5c6fb8e6"} },
     "5.4.8": { "version": "5.4.8", "hash": { "algorithm": "sha256", "value": "4f18ddae154e793e46eeab727c59ef1c0c0c2b744e7b94219710d76f530629ae"} },
     "5.4.7": { "version": "5.4.7", "hash": { "algorithm": "sha256", "value": "9fbf5e28ef86c69858f6d3d34eccc32e911c1a28b4120ff3e84aaa70cfbf1e30"} },
     "5.4.6": { "version": "5.4.6", "hash": { "algorithm": "sha256", "value": "7d5ea1b9cb6aa0b59ca3dde1c6adcb57ef83a1ba8e5432c0ecd06bf439b3ad88"} },
@@ -51,11 +78,14 @@ const LUA_RELEASES: {[key: string]: LuaVersionInfo} = {
 }
 
 const LUA_WORKS: {[key: string]: LuaVersionInfo} = {
+    "5.5.1-rc2": { "version": "5.5.1-rc2", "hash": { "algorithm": "sha256", "value": "1c4b4068d67061f2a2231ad2b5422e77acea1487ea9890f6320af614f4373dce"} },
+    "5.5.1-rc1": { "version": "5.5.1-rc1", "hash": { "algorithm": "sha256", "value": "c1dbdbb5be08bbd0589edd786b8878620a05cba09cbcc4275e65d1f384ef18e6"} },
     "5.5.0-rc4": { "version": "5.5.0-rc4", "hash": { "algorithm": "sha256", "value": "57ccc32bbbd005cab75bcc52444052535af691789dba2b9016d5c50640d68b3d"} },
     "5.5.0-rc3": { "version": "5.5.0-rc3", "hash": { "algorithm": "sha256", "value": "f1a812cdcc3916f7441aec725014403177e0ef08ace097189548208f9605b2b3"} },
     "5.5.0-rc2": { "version": "5.5.0-rc2", "hash": { "algorithm": "sha256", "value": "50b24b8fce4644a4590af0f23c65945836161515b9e87c45ee1f0e62b0255a1d"} },
     "5.5.0-rc1": { "version": "5.5.0-rc1", "hash": { "algorithm": "sha256", "value": "34a4dcca0c04877fbce4baff54054b9793b70bca5d8c676ca4d3504dd47c3772"} },
     "5.5.0-beta": { "version": "5.5.0-beta", "hash": { "algorithm": "sha256", "value": "30897f95fc72565cb6c1792f721ad44e1a42e7ac587f62f7587807b3cbff1645"} },
+    "5.4.9-rc1": { "version": "5.4.9-rc1", "hash": { "algorithm": "sha256", "value": "2335b6c582a52654f94612bf10d2f4672805d05329aa6568b1d8cd9e5c6fb8e6"} },
     "5.4.8-rc1": { "version": "5.4.8-rc1", "hash": { "algorithm": "sha256", "value": "4f18ddae154e793e46eeab727c59ef1c0c0c2b744e7b94219710d76f530629ae"} },
     "5.4.7-rc4": { "version": "5.4.7-rc4", "hash": { "algorithm": "sha256", "value": "9fbf5e28ef86c69858f6d3d34eccc32e911c1a28b4120ff3e84aaa70cfbf1e30"} },
     "5.4.7-rc3": { "version": "5.4.7-rc3", "hash": { "algorithm": "sha256", "value": "9bfdb269aefaa8a8c671cb509943bb2bac0704ea3fce3e6c00d92908326cd144"} },
@@ -167,6 +197,21 @@ const LUA_WORKS: {[key: string]: LuaVersionInfo} = {
     "5.1.1-rc1": { "version": "5.1.1-rc1", "hash": { "algorithm": "sha256", "value": "84dda3f7a03999785488304e9561e4f6771366845d3488efbb8e077b20839c99"} }
 }
 
+/*
+** Q: How to enable work versions for a future Lua 5.5.2
+**    release candidate (lua-5.5.2-rc1)?
+**
+** A: modify the next function to return to
+**    workVersion.startsWith("5.5.2-")
+**
+** Q: How to disable the current work version?
+**
+** A: modify the next function to return `false'
+*/
+function isCurrentWorkVersion(workVersion: string): boolean {
+    return false; /* workVersion.startsWith("5.4.9-") */
+}
+
 export interface IPucLuaVersion {
     getMajor(): number;
     getMinor(): number;
@@ -233,7 +278,7 @@ export function parsePucLuaVersion(version: string): Promise<IPucLuaVersion> {
                                 major, minor, build,
                                 v.hash.algorithm, v.hash.value,
                                 suffix,
-                                false
+                                isCurrentWorkVersion(workMatch[0])
                             )
                         );
                     }

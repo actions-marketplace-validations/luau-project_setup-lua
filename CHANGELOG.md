@@ -1,3 +1,68 @@
+## setup-lua v2.0.7
+
+* Fixed a bug that was unable find MinGW-w64 sysroot for compilers with many modules installed and a deep `include` directory. This issue was most likely caused by OOM (out of memory) error traversing a deep directory structure. For the fix, a `maxDepth` of 2 (legacy value was 10) was set to not search deeper than 2 or 3 directories in the compiler tree. The new setting (`maxDepth = 2`) was tested successfully with MinGW-w64 from different providers (`nuwen.net`, `winlibs`, `niXman` and `msys2`).
+
+## setup-lua v2.0.6
+
+> [!IMPORTANT]
+> 
+> Fixed a serious bug during the LuaJIT installation process on Windows. In short, all `jit/*.lua` files were missing in the final installation. This bug is present since the initial release. If you are on a previous release, please, upgrade as soon as possible to have your LuaJIT installation working as designed.
+
+* Upgrade on dependencies:
+  * `@types/node`: from version `26.3.0` to `26.4.0`
+
+## setup-lua v2.0.5
+
+* Added support to install Lua 5.4.9;
+* Upgrade on dependencies:
+  * `@types/node`: from version `26.2.0` to `26.3.0`
+
+## setup-lua v2.0.4
+
+* Fixed a bug building PUC-Lua on BSD systems (tested with `FreeBSD 15`) that didn't set proper compilation flags. This caused the Lua interpreter to be built without `io.popen`, which `LuaRocks` requires to work properly. Now, BSD systems employ the `LUA_USE_LINUX` macro to build PUC-Lua;
+* Upgrade on dependencies:
+  * `@vercel/ncc`: from version `0.44.1` to `0.45.0`
+
+## setup-lua v2.0.3
+
+* Added support to install Lua 5.4.9 RC1 (`5.4.9-rc1`);
+* Upgrade on dependencies:
+  * `@types/node`: from version `26.1.1` to `26.2.0`
+  * `undici-types`: from version `8.9.0` to `8.10.0`
+
+## setup-lua v2.0.2
+
+* Added support to install Lua 5.5.1. Now, the `5.5` alias resolves to Lua `5.5.1`;
+* Added source code comments explaining how to alter the source code to support release candidates;
+* Added a section (`Unique Features`) on docs detailing the functionalities not found on other actions / tools;
+* Fixed docs in old changelog entries regarding the installed files for `pkg-config`;
+* Fixed CLI docs to include an assignment to `PATH` environment variable on Windows in post-install instructions.
+
+## setup-lua v2.0.1
+
+* Fixed an issue that didn't wrote the `R` variable in the installed `pkg-config` file in the format `X.Y.Z` for work versions of PUC-Lua (e.g.: it was writing `R=5.5.1-rc1` for Lua `5.5.1-rc1`);
+* From now on, following the direction of multiple Unix distributions (Debian, Arch Linux), multiple versioned files for `pkg-config` are being installed for PUC-Lua. For instance, `setup-lua` is installing the files `lua-5.5.pc`, `lua5.5.pc`, `lua-55.pc` and `lua55.pc`. Previously, a single file `lua5.5.pc` was installed;
+* Added PUC-Lua 5.5.1-rc2 (see [https://groups.google.com/g/lua-l/c/wxeL7VPNLYg](https://groups.google.com/g/lua-l/c/wxeL7VPNLYg)) to the list of available versions to install;
+* Added post-install instructions to CLI docs.
+
+## setup-lua v2.0.0
+
+> [!IMPORTANT]
+> 
+> **BREAKING CHANGE**: This project was converted to be an ESM module.
+
+* All dependencies were upgraded to the latest release, except for `typescript`;
+* Due the upgrade of `@actions/core` and `@actions/cache` to ESM modules, `setup-lua` is now also an ESM module. This is a breaking change. Thus, we are bumping the major version;
+* Fixed an issue that didn't set PUC-Lua versions dependent on readline on `macOS` and `Linux`;
+* Added license to all important files;
+* Moved the recommended GitHub Action to setup MSVC from `ilammy/msvc-cmd-dev` to `step-security/msvc-cmd-dev` both on CI and docs. The user `ilammy` does not respond to issues / PRs, and the previous action was emitting warnings due the use of EOL nodejs versions;
+* Added support to install Lua 5.5.1 RC1 (see [https://groups.google.com/g/lua-l/c/e6Bp2KbFvPg](https://groups.google.com/g/lua-l/c/e6Bp2KbFvPg));
+* Added new issue templates to ease communication:
+  * [02-feature-request.yml](.github/ISSUE_TEMPLATE/02-feature-request.yml) to request features to be implemented in `setup-lua`;
+  * [03-update-dependencies.yml](.github/ISSUE_TEMPLATE/03-update-dependencies.yml) to request an update on dependencies in `setup-lua`;
+  * [04-update-lua.yml](.github/ISSUE_TEMPLATE/04-update-lua.yml) to request an update on PUC-Lua versions in `setup-lua`;
+  * [05-update-luarocks.yml](.github/ISSUE_TEMPLATE/05-update-luarocks.yml) to request an update on LuaRocks versions in `setup-lua`.
+
 ## setup-lua v1.1.1
 
 * Upgraded dependencies to fix vulnerabilities according to `npm audit fix`;

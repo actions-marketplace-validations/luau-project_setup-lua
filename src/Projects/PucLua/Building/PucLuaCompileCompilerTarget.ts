@@ -1,3 +1,28 @@
+/*
+** The MIT License (MIT)
+**
+** Copyright (c) 2025 - 2026 luau-project           [https://github.com/luau-project/setup-lua](https://github.com/luau-project/setup-lua)
+** Copyright (c) 2026 - 2026 setup-lua contributors [https://github.com/luau-project/setup-lua](https://github.com/luau-project/setup-lua)
+**
+** Permission is hereby granted, free of charge, to any person obtaining a copy
+** of this software and associated documentation files (the "Software"), to deal
+** in the Software without restriction, including without limitation the rights
+** to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+** copies of the Software, and to permit persons to whom the Software is
+** furnished to do so, subject to the following conditions:
+**
+** The above copyright notice and this permission notice shall be included in all
+** copies or substantial portions of the Software.
+**
+** THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+** IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+** FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+** AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+** LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+** OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+** SOFTWARE.
+*/
+
 import { basename, extname, join } from "node:path";
 import { IProject } from "../../IProject";
 import { ITarget } from "../../Targets/ITarget";
@@ -8,7 +33,7 @@ import { ReadOnlyArray } from "../../../Util/ReadOnlyArray";
 import { PucLuaLinkCompilerTarget } from "./PucLuaLinkCompilerTarget";
 import { PucLuaLinkInterpreterTarget } from "./PucLuaLinkInterpreterTarget";
 import { isGccLikeToolchain } from "../../../Toolchains/GCC/IGccLikeToolchain";
-import { LUA_53_VERSION, LUA_54_VERSION } from "../PucLuaVersion";
+import { LUA_53_VERSION, LUA_54_VERSION, LUA_55_VERSION } from "../PucLuaVersion";
 import { ToolchainEnvironmentVariables } from "../../../Toolchains/ToolchainEnvironmentVariables";
 import { Console } from "../../../Console";
 
@@ -90,9 +115,18 @@ export class PucLuaCompileCompilerTarget implements ITarget {
                     }
                     else if (process.platform === 'linux') {
                         compiler.addDefine("LUA_USE_LINUX");
+                        if (
+                            (version.compareTo(LUA_54_VERSION) >= 0 && version.compareTo(LUA_55_VERSION) < 0) ||
+                            (version.compareTo(LUA_55_VERSION) > 0)
+                        ) {
+                            compiler.addDefine("LUA_USE_READLINE");
+                        }
                     }
                     else if (process.platform === 'darwin') {
                         compiler.addDefine("LUA_USE_MACOSX");
+                        if (version.compareTo(LUA_54_VERSION) >= 0 && version.compareTo(LUA_55_VERSION) <= 0) {
+                            compiler.addDefine("LUA_USE_READLINE");
+                        }
                     }
                     else if (process.platform === 'sunos') {
                         compiler.addDefine("LUA_USE_POSIX");
@@ -105,9 +139,7 @@ export class PucLuaCompileCompilerTarget implements ITarget {
                     }
                     else if (process.platform === 'freebsd' || process.platform === 'netbsd' || process.platform === 'openbsd')
                     {
-                        if (version.compareTo(LUA_53_VERSION) >= 0) {
-                            compiler.addDefine("LUA_USE_LINUX");
-                        }
+                        compiler.addDefine("LUA_USE_LINUX");
                         if (version.compareTo(LUA_54_VERSION) >= 0) {
                             compiler.addDefine("LUA_USE_READLINE");
                         }

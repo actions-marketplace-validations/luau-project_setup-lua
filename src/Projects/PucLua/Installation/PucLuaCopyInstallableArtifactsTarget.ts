@@ -1,3 +1,28 @@
+/*
+** The MIT License (MIT)
+**
+** Copyright (c) 2025 - 2026 luau-project           [https://github.com/luau-project/setup-lua](https://github.com/luau-project/setup-lua)
+** Copyright (c) 2026 - 2026 setup-lua contributors [https://github.com/luau-project/setup-lua](https://github.com/luau-project/setup-lua)
+**
+** Permission is hereby granted, free of charge, to any person obtaining a copy
+** of this software and associated documentation files (the "Software"), to deal
+** in the Software without restriction, including without limitation the rights
+** to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+** copies of the Software, and to permit persons to whom the Software is
+** furnished to do so, subject to the following conditions:
+**
+** The above copyright notice and this permission notice shall be included in all
+** copies or substantial portions of the Software.
+**
+** THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+** IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+** FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+** AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+** LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+** OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+** SOFTWARE.
+*/
+
 import { cp } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { IProject } from "../../IProject";
@@ -142,15 +167,28 @@ export class PucLuaCopyInstallableArtifactsTarget implements ITarget {
             man_iter(0);
         });
     }
-    private copyPkgConfigFile(): Promise<void> {
+    private copyPkgConfigFiles(): Promise<void> {
         return new Promise<void>((resolve, reject) => {
-            const builtPkgConfigFile = this.parent.getBuildInfo().getPkgConfigFile();
+            const builtPkgConfigFiles = this.parent.getBuildInfo().getPkgConfigFiles();
             const pkgConfigDir = this.project.getInstallPkgConfigDir();
-            const pkgConfigFile = join(pkgConfigDir, basename(builtPkgConfigFile));
+            const pkgConfigIter = (i: number) => {
+                if (i < builtPkgConfigFiles.getLenght()) {
+                    const builtPkgConfigFile = builtPkgConfigFiles.getItem(i);
+                    const pkgConfigBaseName = basename(builtPkgConfigFile);
+                    const pkgConfigFile = join(pkgConfigDir, pkgConfigBaseName);
 
-            cp(builtPkgConfigFile, pkgConfigFile, { force: true })
-                    .then(resolve)
-                    .catch(reject);
+                    cp(builtPkgConfigFile, pkgConfigFile, { force: true })
+                        .then(() => {
+                            pkgConfigIter(i + 1);
+                        })
+                        .catch(reject);
+                }
+                else {
+                    resolve();
+                }
+            };
+
+            pkgConfigIter(0);
         });
     }
     execute(): Promise<void> {
@@ -163,7 +201,7 @@ export class PucLuaCopyInstallableArtifactsTarget implements ITarget {
                 () => this.copyImportLibrary(),
                 () => this.copyHeaders(),
                 () => this.copyManFiles(),
-                () => this.copyPkgConfigFile()
+                () => this.copyPkgConfigFiles()
             ])
                 .then(value => {
                     resolve();

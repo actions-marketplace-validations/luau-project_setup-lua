@@ -34,12 +34,12 @@ jobs:
           - os: macos-latest
             toolchain: msvc
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Setup MSVC developer prompt
-        uses: ilammy/msvc-dev-cmd@v1
+        uses: step-security/msvc-dev-cmd@v1
         if: ${{ runner.os == 'Windows' && matrix.toolchain == 'msvc' }}
       - name: Install Lua
-        uses: luau-project/setup-lua@v1
+        uses: luau-project/setup-lua@v2
         with:
           lua-version: ${{ matrix.lua-version }}
       - name: Display the Lua version
@@ -56,7 +56,16 @@ jobs:
 > 
 > * On most operating systems, `setup-lua` uses `cc` as the default C compiler and linker to build Lua / LuaJIT / OpenResty, which is often `GCC` or `Clang`.
 > 
-> * On Windows, when you load Visual Studio developer prompt details (e.g.: [ilammy/msvc-dev-cmd](https://github.com/ilammy/msvc-dev-cmd)) for the Microsoft Visual Studio C/C++ compiler (MSVC), `setup-lua` adopts MSVC as the selected toolchain to build Lua / LuaJIT / OpenResty. Otherwise, if you don't load Visual Studio developer prompt, `setup-lua` examines environment variables to decide between the use of `gcc` or `cc` to build Lua / LuaJIT / OpenResty.
+> * On Windows, when you load Visual Studio developer prompt details (e.g.: [step-security/msvc-dev-cmd](https://github.com/step-security/msvc-dev-cmd)) for the Microsoft Visual Studio C/C++ compiler (MSVC), `setup-lua` adopts MSVC as the selected toolchain to build Lua / LuaJIT / OpenResty. Otherwise, if you don't load Visual Studio developer prompt, `setup-lua` examines environment variables to decide between the use of `gcc` or `cc` to build Lua / LuaJIT / OpenResty.
+
+## Unique Features
+
+The features listed here are unique to `setup-lua` and are not present on other popular GitHub Actions / tools:
+
+* Installs both Lua (or LuaJIT / OpenResty) `+` LuaRocks in a single step;
+* Applies patches stored locally or remotely to Lua or LuaRocks source code on the fly (see [here](https://github.com/luau-project/lnuminfo/blob/e778a685bc7be0062015bcc42df33ad7ee7a2763/.github/workflows/ci.yml#L296-L300));
+* Works on Windows inside MinGW-w64 shells on `MSYS2`;
+* Has the same set of features working well on all supported platform (Linux, Windows, macOS, BSDs), with exceptions documented;
 
 ## Further usage
 
@@ -74,7 +83,7 @@ In `setup-lua`, the most important inputs are `lua-version` and `luarocks-versio
 
 ```yaml
       - name: Install Lua
-        uses: luau-project/setup-lua@v1
+        uses: luau-project/setup-lua@v2
         with:
           lua-version: 5.3.4
           luarocks-version: 3.12.0
@@ -86,7 +95,7 @@ In order to skip LuaRocks installation, use `none` as the value for the `luarock
 
 ```yaml
       - name: Install Lua
-        uses: luau-project/setup-lua@v1
+        uses: luau-project/setup-lua@v2
         with:
           lua-version: 5.4.7
           luarocks-version: none
@@ -98,7 +107,7 @@ Use the syntax `luajit@ref` with `ref` meaning a branch name, a tag or the `sha`
 
 ```yaml
       - name: Install LuaJIT
-        uses: luau-project/setup-lua@v1
+        uses: luau-project/setup-lua@v2
         with:
           lua-version: luajit@871db2c84ecefd70a850e03a6c340214a81739f0
           luarocks-version: 3.12.1
@@ -110,7 +119,7 @@ Use the syntax `openresty@ref` with `ref` meaning a branch name, a tag or the `s
 
 ```yaml
       - name: Install OpenResty
-        uses: luau-project/setup-lua@v1
+        uses: luau-project/setup-lua@v2
         with:
           lua-version: openresty@v2.1-20250826
           luarocks-version: 3.12.2
@@ -146,7 +155,6 @@ jobs:
           - CLANG64
     steps:
       - uses: msys2/setup-msys2@v2
-        id: msys2
         with:
           msystem: ${{ matrix.sys }}
           install: |
@@ -156,15 +164,15 @@ jobs:
             cc:p
             make:p
       - name: Download `setup-lua`
-        run: curl -LO "https://github.com/luau-project/setup-lua/archive/refs/tags/v1.tar.gz"
+        run: curl -LO "https://github.com/luau-project/setup-lua/archive/refs/tags/v2.tar.gz"
       - name: Extract `setup-lua`
-        run: tar -xf v1.tar.gz
+        run: tar -xf v2.tar.gz
       - name: Setup Lua
         run: |
           env \
             LUA_VERSION=${{ matrix.lua-version }} \
             "/c/Program Files/nodejs/node.exe" \
-            ./setup-lua-1/dist/cli/index.js
+            ./setup-lua-2/dist/cli/index.js
       - name: Display the Lua version
         run: lua.exe -v
       - name: Display LuaRocks version
@@ -189,11 +197,11 @@ jobs:
 >    * legacy work: [https://lua.org/work/old/](https://lua.org/work/old/)
 
 ```yaml
-      - name: Install Lua 5.4.7 (RC3)
-        uses: luau-project/setup-lua@v1
+      - name: Install Lua 5.4.9 (RC1)
+        uses: luau-project/setup-lua@v2
         with:
-          lua-version: 5.4.7-rc3
-          luarocks-version: 3.12.1
+          lua-version: 5.4.9-rc1
+          luarocks-version: 3.13.0
 ```
 
 ## Working modes

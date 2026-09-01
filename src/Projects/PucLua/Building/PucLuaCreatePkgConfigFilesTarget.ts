@@ -1,3 +1,28 @@
+/*
+** The MIT License (MIT)
+**
+** Copyright (c) 2025 - 2026 luau-project           [https://github.com/luau-project/setup-lua](https://github.com/luau-project/setup-lua)
+** Copyright (c) 2026 - 2026 setup-lua contributors [https://github.com/luau-project/setup-lua](https://github.com/luau-project/setup-lua)
+**
+** Permission is hereby granted, free of charge, to any person obtaining a copy
+** of this software and associated documentation files (the "Software"), to deal
+** in the Software without restriction, including without limitation the rights
+** to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+** copies of the Software, and to permit persons to whom the Software is
+** furnished to do so, subject to the following conditions:
+**
+** The above copyright notice and this permission notice shall be included in all
+** copies or substantial portions of the Software.
+**
+** THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+** IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+** FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+** AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+** LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+** OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+** SOFTWARE.
+*/
+
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { IProject } from "../../IProject";
@@ -9,13 +34,14 @@ import { isGccLikeToolchain } from "../../../Toolchains/GCC/IGccLikeToolchain";
 import { PucLuaFinishBuildingTarget } from "./PucLuaFinishBuildingTarget";
 import { Console } from "../../../Console";
 
-export class PucLuaCreatePkgConfigTarget implements ITarget {
+export class PucLuaCreatePkgConfigFilesTarget implements ITarget {
     private parent: PucLuaLinkCompilerTarget;
     private project: PucLuaProject;
-    private pkgConfig?: string;
+    private rawPkgConfigFiles: string[];
     constructor(project: PucLuaProject, parent: PucLuaLinkCompilerTarget) {
         this.project = project;
         this.parent = parent;
+        this.rawPkgConfigFiles = [];
     }
     init(): Promise<void> {
         return new Promise<void>((resolve, reject) => {
@@ -34,7 +60,7 @@ export class PucLuaCreatePkgConfigTarget implements ITarget {
                 this.parent.getStaticLibrary(),
                 this.parent.getInterpreter(),
                 this.parent.getCompiler(),
-                <string>this.pkgConfig,
+                this.rawPkgConfigFiles,
                 this.parent.getImportLibrary()
             )
         );
@@ -55,6 +81,8 @@ export class PucLuaCreatePkgConfigTarget implements ITarget {
             let cmod = this.project.getInstallCModulesDir();
             let mandir = this.project.getInstallManDir();
 
+            this.rawPkgConfigFiles.splice(0, this.rawPkgConfigFiles.length);
+
             if (process.platform === "win32") {
                 prefix = prefix.replace(/\\/g, "/");
                 incdir = incdir.replace(/\\/g, "/");
@@ -72,7 +100,7 @@ export class PucLuaCreatePkgConfigTarget implements ITarget {
             lines.push(`bindir=${bindir}`);
             lines.push(`libdir=${libdir}`);
             lines.push(`V=${version.getMajor()}.${version.getMinor()}`);
-            lines.push(`R=${version.getString()}`);
+            lines.push(`R=${version.getMajor()}.${version.getMinor()}.${version.getBuild()}`);
             lines.push("");
             lines.push(`INSTALL_BIN=${bindir}`);
             lines.push(`INSTALL_INC=${incdir}`);
@@ -112,14 +140,31 @@ export class PucLuaCreatePkgConfigTarget implements ITarget {
             else {
                 lines.push("Cflags: -I${includedir}");
             }
-            const pkgConfigFileName = join(this.project.getSharedLibBuildDir(), `${libname}.pc`);
-            writeFile(pkgConfigFileName, lines.join("\n"), { encoding: "utf8" })
-                .then(() => {
-                    this.pkgConfig = pkgConfigFileName;
+            const pkgConfigContent = lines.join("\n");
+            const pkgConfigBaseNames: string[] = [
+                `lua${version.getMajor()}.${version.getMinor()}.pc`,
+                `lua-${version.getMajor()}.${version.getMinor()}.pc`,
+                `lua${version.getMajor()}${version.getMinor()}.pc`,
+                `lua-${version.getMajor()}${version.getMinor()}.pc`
+            ];
+            const pkgConfigIter = (i: number) => {
+                if (i < pkgConfigBaseNames.length) {
+                    const pkgConfigBaseName = pkgConfigBaseNames[i];
+                    const pkgConfigFileName = join(this.project.getSharedLibBuildDir(), pkgConfigBaseName);
+                    writeFile(pkgConfigFileName, pkgConfigContent, { encoding: "utf8" })
+                        .then(() => {
+                            this.rawPkgConfigFiles.push(pkgConfigFileName);
+                            pkgConfigIter(i + 1);
+                        })
+                        .catch(reject);
+                }
+                else {
                     this.setBuildResult();
                     resolve();
-                })
-                .catch(reject);
+                }
+            };
+
+            pkgConfigIter(0);
         });
     }
     finalize(): Promise<void> {

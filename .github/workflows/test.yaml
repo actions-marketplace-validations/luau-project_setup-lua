@@ -1,3 +1,26 @@
+# The MIT License (MIT)
+#
+# Copyright (c) 2025 - 2026 luau-project           [https://github.com/luau-project/setup-lua](https://github.com/luau-project/setup-lua)
+# Copyright (c) 2026 - 2026 setup-lua contributors [https://github.com/luau-project/setup-lua](https://github.com/luau-project/setup-lua)
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+
 name: Test
 
 on:
@@ -56,10 +79,10 @@ jobs:
           - 5.3
           - 5.4
           - 5.5
-          - 5.4.7-rc4
+          - 5.4.9-rc1
+          - 5.5.1-rc2
           - luajit
           - luajit@v2.0
-          - luajit@v2.0.5
           - luajit@871db2c84ecefd70a850e03a6c340214a81739f0
           - openresty
           - openresty@2.1-20231117.x
@@ -80,16 +103,13 @@ jobs:
           - os: macos-latest
             lua-version: luajit@v2.0
 
-          - os: macos-latest
-            lua-version: luajit@v2.0.5
-
     steps:
       - name: Checkout
-        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
 
       - name: Restore LuaFileSystem tarball
         id: restore-lfs-tarball
-        uses: actions/cache/restore@9255dc7a253b0ccc959486e2bca901246202afeb # v5.0.1
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: v1_9_0.tar.gz
           key: luafilesystem-v1_9_0
@@ -100,7 +120,7 @@ jobs:
 
       - name: Save LuaFileSystem tarball
         if: ${{ steps.restore-lfs-tarball.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@9255dc7a253b0ccc959486e2bca901246202afeb # v5.0.1
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: v1_9_0.tar.gz
           key: luafilesystem-v1_9_0
@@ -110,7 +130,7 @@ jobs:
 
       - name: Restore LuaSocket tarball
         id: restore-luasocket-tarball
-        uses: actions/cache/restore@9255dc7a253b0ccc959486e2bca901246202afeb # v5.0.1
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: v3.1.0.tar.gz
           key: luasocket-v3.1.0
@@ -121,7 +141,7 @@ jobs:
 
       - name: Save LuaSocket tarball
         if: ${{ steps.restore-luasocket-tarball.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@9255dc7a253b0ccc959486e2bca901246202afeb # v5.0.1
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: v3.1.0.tar.gz
           key: luasocket-v3.1.0
@@ -132,18 +152,18 @@ jobs:
       - name: Restore zlib tarball
         if: ${{ runner.os == 'Windows' }}
         id: restore-zlib-tarball
-        uses: actions/cache/restore@9255dc7a253b0ccc959486e2bca901246202afeb # v5.0.1
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: zlib-1.3.1.tar.gz
           key: zlib-1.3.1
 
       - name: Download zlib tarball
         if: ${{ runner.os == 'Windows' && steps.restore-zlib-tarball.outputs.cache-hit != 'true' }}
-        run: curl -LO "https://zlib.net/fossils/zlib-1.3.1.tar.gz"
+        run: curl -LO "https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz"
 
       - name: Save zlib tarball
         if: ${{ runner.os == 'Windows' && steps.restore-zlib-tarball.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@9255dc7a253b0ccc959486e2bca901246202afeb # v5.0.1
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: zlib-1.3.1.tar.gz
           key: zlib-1.3.1
@@ -154,7 +174,7 @@ jobs:
 
       - name: Restore lua-zlib tarball
         id: restore-lua-zlib-tarball
-        uses: actions/cache/restore@9255dc7a253b0ccc959486e2bca901246202afeb # v5.0.1
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: v1.4.tar.gz
           key: lua-zlib-v1.4
@@ -165,7 +185,7 @@ jobs:
 
       - name: Save lua-zlib tarball
         if: ${{ steps.restore-lua-zlib-tarball.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@9255dc7a253b0ccc959486e2bca901246202afeb # v5.0.1
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: v1.4.tar.gz
           key: lua-zlib-v1.4
@@ -175,7 +195,7 @@ jobs:
 
       - name: Setup node 24
         if: ${{ needs.is-release-branch.outputs.is-release != 'true' }}
-        uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 24
 
@@ -188,7 +208,7 @@ jobs:
         run: npm run build
 
       - name: Setup MSVC developer prompt
-        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+        uses: step-security/msvc-dev-cmd@22c98154b708dbd743e6f27a933cf6ceba3305c4 # v1.13.1
         if: ${{ runner.os == 'Windows' && matrix.toolchain == 'msvc' }}
 
       - name: Install Lua
@@ -301,7 +321,8 @@ jobs:
           - 5.3
           - 5.4
           - 5.5
-          - 5.4.7-rc4
+          - 5.4.9-rc1
+          - 5.5.1-rc2
 
         cc:
           - g++
@@ -323,11 +344,11 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
 
       - name: Setup node 24
         if: ${{ needs.is-release-branch.outputs.is-release != 'true' }}
-        uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 24
 
@@ -385,8 +406,7 @@ jobs:
           - CLANG64
 
     steps:
-      - uses: msys2/setup-msys2@v2
-        id: msys2
+      - uses: msys2/setup-msys2@66cd2cce69caa17b53920067426061ca1de3a884 # v2.32.0
         with:
           msystem: ${{ matrix.sys }}
           install: |
@@ -398,13 +418,13 @@ jobs:
             zlib:p
 
       - name: Checkout
-        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           path: setup-lua
 
       - name: Restore LuaFileSystem tarball
         id: restore-lfs-tarball
-        uses: actions/cache/restore@9255dc7a253b0ccc959486e2bca901246202afeb # v5.0.1
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: v1_9_0.tar.gz
           key: luafilesystem-v1_9_0
@@ -415,7 +435,7 @@ jobs:
 
       - name: Save LuaFileSystem tarball
         if: ${{ steps.restore-lfs-tarball.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@9255dc7a253b0ccc959486e2bca901246202afeb # v5.0.1
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: v1_9_0.tar.gz
           key: luafilesystem-v1_9_0
@@ -425,7 +445,7 @@ jobs:
 
       - name: Restore LuaSocket tarball
         id: restore-luasocket-tarball
-        uses: actions/cache/restore@9255dc7a253b0ccc959486e2bca901246202afeb # v5.0.1
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: v3.1.0.tar.gz
           key: luasocket-v3.1.0
@@ -436,7 +456,7 @@ jobs:
 
       - name: Save LuaSocket tarball
         if: ${{ steps.restore-luasocket-tarball.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@9255dc7a253b0ccc959486e2bca901246202afeb # v5.0.1
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: v3.1.0.tar.gz
           key: luasocket-v3.1.0
@@ -446,7 +466,7 @@ jobs:
 
       - name: Restore lua-zlib tarball
         id: restore-lua-zlib-tarball
-        uses: actions/cache/restore@9255dc7a253b0ccc959486e2bca901246202afeb # v5.0.1
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: v1.4.tar.gz
           key: lua-zlib-v1.4
@@ -457,7 +477,7 @@ jobs:
 
       - name: Save lua-zlib tarball
         if: ${{ steps.restore-lua-zlib-tarball.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@9255dc7a253b0ccc959486e2bca901246202afeb # v5.0.1
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: v1.4.tar.gz
           key: lua-zlib-v1.4
