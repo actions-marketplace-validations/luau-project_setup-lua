@@ -31,6 +31,7 @@ Installs Lua / LuaJIT / OpenResty + LuaRocks in a single step inside the `.lua` 
   * [Install Lua linking to additional libraries](#install-lua-linking-to-additional-libraries)
   * [Install Lua applying patches](#install-lua-applying-patches)
   * [Install LuaRocks applying patches](#install-luarocks-applying-patches)
+  * [Install Lua using mirrors as fallback](#install-Lua-using-mirrors-as-fallback)
 
 ## Introduction
 
@@ -50,6 +51,7 @@ The features listed here are unique to `setup-lua` and are not present on other 
 
 * Installs both Lua (or LuaJIT / OpenResty) `+` LuaRocks in a single step;
 * Applies patches stored locally or remotely to Lua or LuaRocks source code on the fly (see [here](https://github.com/luau-project/lnuminfo/blob/e778a685bc7be0062015bcc42df33ad7ee7a2763/.github/workflows/ci.yml#L296-L300));
+* Allows the download of Lua source code from configurable mirrors or local paths in the system as fallback;
 * Works on Windows inside MinGW-w64 shells on `MSYS2`;
 * Has the same set of features working well on all supported platform (Linux, Windows, macOS, BSDs), with exceptions documented;
 
@@ -121,6 +123,7 @@ Downloads of official released versions of Lua and LuaRocks are cached by defaul
 | `libs-extra` | `false` | Links Lua with additional libraries. |
 | `lua-patches` | `false` | Apply patches to Lua / LuaJIT / OpenResty after fetching the source code. |
 | `luarocks-patches` | `false` | Apply patches to LuaRocks after fetching the source code. |
+| `lua-mirrors` | `false` | In addition to standard PUC-Lua URLs to download source code, use mirrors as fallback. |
 
 ## Building
 
@@ -182,7 +185,7 @@ jobs:
         uses: step-security/msvc-dev-cmd@v1
         if: ${{ runner.os == 'Windows' && matrix.toolchain == 'msvc' }}
       - name: Install Lua
-        uses: luau-project/setup-lua@v2
+        uses: luau-project/setup-lua@v3
         with:
           lua-version: ${{ matrix.lua-version }}
       - name: Display the Lua version
@@ -207,14 +210,14 @@ If you just want to install the latest versions of Lua and LuaRocks, you are all
 
 ```yaml
       - name: Install Lua
-        uses: luau-project/setup-lua@v2
+        uses: luau-project/setup-lua@v3
 ```
 
 It is possible to install a specific Lua version using the format `X.Y.Z`:
 
 ```yaml
       - name: Install Lua
-        uses: luau-project/setup-lua@v2
+        uses: luau-project/setup-lua@v3
         with:
           lua-version: 5.3.3
 ```
@@ -223,7 +226,7 @@ There are shorthands to install the latest version within a minor Lua release. F
 
 ```yaml
       - name: Install Lua
-        uses: luau-project/setup-lua@v2
+        uses: luau-project/setup-lua@v3
         with:
           lua-version: 5.2
 ```
@@ -234,7 +237,7 @@ For a LuaJIT installation from the latest commit available on the GitHub mirror 
 
 ```yaml
       - name: Install LuaJIT
-        uses: luau-project/setup-lua@v2
+        uses: luau-project/setup-lua@v3
         with:
           lua-version: luajit
 ```
@@ -243,7 +246,7 @@ To install LuaJIT from a specific commit, use the format `luajit@ref` as shown b
 
 ```yaml
       - name: Install LuaJIT
-        uses: luau-project/setup-lua@v2
+        uses: luau-project/setup-lua@v3
         with:
           lua-version: luajit@871db2c84ecefd70a850e03a6c340214a81739f0
 ```
@@ -258,7 +261,7 @@ For a OpenResty installation from the latest commit available on the GitHub mirr
 
 ```yaml
       - name: Install OpenResty
-        uses: luau-project/setup-lua@v2
+        uses: luau-project/setup-lua@v3
         with:
           lua-version: openresty
 ```
@@ -267,7 +270,7 @@ To install OpenResty from a specific commit, use the format `openresty@ref` as s
 
 ```yaml
       - name: Install OpenResty
-        uses: luau-project/setup-lua@v2
+        uses: luau-project/setup-lua@v3
         with:
           lua-version: openresty@dcc9c9ee67e1a5d3d636bd7745e95ddb4a1c70bc
 ```
@@ -286,7 +289,7 @@ Specific versions for Lua and LuaRocks can be installed by using `lua-version` a
 
 ```yaml
       - name: Install Lua
-        uses: luau-project/setup-lua@v2
+        uses: luau-project/setup-lua@v3
         with:
           lua-version: 5.2.1
           luarocks-version: 3.9.2
@@ -296,7 +299,7 @@ On Unix, LuaRocks can also be installed from a specific commit or tag. To do tha
 
 ```yaml
       - name: Install Lua
-        uses: luau-project/setup-lua@v2
+        uses: luau-project/setup-lua@v3
         with:
           lua-version: 5.4.3
           luarocks-version: @23179297c03878d437e15fc84afc26199082ab09
@@ -308,7 +311,7 @@ To skip LuaRocks installation, you have to supply `luarocks-version: none` to th
 
 ```yaml
       - name: Install Lua
-        uses: luau-project/setup-lua@v2
+        uses: luau-project/setup-lua@v3
         with:
           luarocks-version: none
 ```
@@ -338,7 +341,6 @@ jobs:
           - luajit
           - openresty
         sys:
-          - MINGW64
           - UCRT64
           - CLANG64
     steps:
@@ -352,17 +354,17 @@ jobs:
             cc:p
             make:p
       - name: Download `setup-lua`
-        run: curl -LO "https://github.com/luau-project/setup-lua/archive/refs/tags/v2.tar.gz"
+        run: curl -LO "https://github.com/luau-project/setup-lua/archive/refs/tags/v3.tar.gz"
       - name: Extract `setup-lua`
-        run: tar -xf v2.tar.gz
+        run: tar -xf v3.tar.gz
       - name: Setup Lua
         run: |
           env \
             LUA_VERSION=${{ matrix.lua-version }} \
             "/c/Program Files/nodejs/node.exe" \
-            ./setup-lua-2/dist/cli/index.js
+            ./setup-lua-3/dist/cli/index.js
       - name: Display the Lua version
-        run: lua.exe -v
+        run: lua -v
       - name: Display LuaRocks version
         run: luarocks --version
 ```
@@ -370,7 +372,7 @@ jobs:
 > [!NOTE]
 > 
 > * Without any changes, at the moment, LuaRocks does need a few patches to work nicely on MSYS2. See [here](../src/Projects/LuaRocks/Configuration/LuaRocksApplyPatchesTarget.ts) for the list of patches we apply by default to make it work;
-> * When using Lua 5.1, Lua 5.2 and LuaJIT / OpenResty, it is required to use `lua.exe` and not only `lua`. The reason for this is the presence of a `lua` directory inside the `bin` folder. Thus, `bash` tries to execute such `lua` directory as an executable and fails.
+> * Since `setup-lua` version `3.0.0`, for PUC-Lua 5.1, PUC-Lua 5.2, LuaJIT and OpenResty interpreters to work in MSYS2 without `.exe` extension (allow the use of `lua` rather than `lua.exe`), we also patch `luaconf.h`. See the patches applied to `luaconf.h` in [LuaJIT / OpenResty](../src/Projects/LuaJit/Configuration/LuaJitApplyPatchesTarget.ts) and [PUC-Lua 5.1 / PUC-Lua 5.2](../src/Projects/PucLua/Configuration/PucLuaApplyPatchesTarget.ts).
 
 > [!TIP]
 > 
@@ -391,7 +393,7 @@ For this, we are going to assume that Clang is installed at a custom location no
 
   ```yaml
         - name: Install Lua
-          uses: luau-project/setup-lua@v2
+          uses: luau-project/setup-lua@v3
           with:
             cc: clang
             ld: clang
@@ -404,7 +406,7 @@ For this, we are going to assume that Clang is installed at a custom location no
 
     ```yaml
           - name: Install Lua
-            uses: luau-project/setup-lua@v2
+            uses: luau-project/setup-lua@v3
             with:
               cc: clang
               ld: clang
@@ -417,7 +419,7 @@ For this, we are going to assume that Clang is installed at a custom location no
           - name: Setup MSVC developer prompt
             uses: step-security/msvc-dev-cmd@v1
           - name: Install Lua
-            uses: luau-project/setup-lua@v2
+            uses: luau-project/setup-lua@v3
             with:
               cc: clang-cl
               ld: llvm-link
@@ -434,7 +436,7 @@ This time, we assume that you are going to use `g++`, and also that it is on you
 
   ```yaml
         - name: Install Lua
-          uses: luau-project/setup-lua@v2
+          uses: luau-project/setup-lua@v3
           with:
             cc: g++
             ld: g++
@@ -451,7 +453,7 @@ This time, we assume that you are going to use `g++`, and also that it is on you
 
   ```yaml
         - name: Install Lua
-          uses: luau-project/setup-lua@v2
+          uses: luau-project/setup-lua@v3
           with:
             cflags-extra: -DMY_GREAT_MACRO=1
   ```
@@ -460,7 +462,7 @@ This time, we assume that you are going to use `g++`, and also that it is on you
 
   ```yaml
         - name: Install Lua
-          uses: luau-project/setup-lua@v2
+          uses: luau-project/setup-lua@v3
           with:
             incdirs-extra: /opt/include/a;/opt/include/b
   ```
@@ -473,7 +475,7 @@ This time, we assume that you are going to use `g++`, and also that it is on you
 
   ```yaml
         - name: Install Lua
-          uses: luau-project/setup-lua@v2
+          uses: luau-project/setup-lua@v3
           with:
             ldflags-extra: -static-libgcc
   ```
@@ -486,7 +488,7 @@ This time, we assume that you are going to use `g++`, and also that it is on you
 
   ```yaml
         - name: Install Lua
-          uses: luau-project/setup-lua@v2
+          uses: luau-project/setup-lua@v3
           with:
             libdirs-extra: /opt/lib/a;/opt/lib/b
   ```
@@ -499,7 +501,7 @@ This time, we assume that you are going to use `g++`, and also that it is on you
 
   ```yaml
         - name: Install Lua
-          uses: luau-project/setup-lua@v2
+          uses: luau-project/setup-lua@v3
           with:
             libs-extra: history;ncurses
   ```
@@ -510,7 +512,7 @@ In this example, we apply patches provided in the files `my-great-change.patch` 
 
   ```yaml
         - name: Install Lua
-          uses: luau-project/setup-lua@v2
+          uses: luau-project/setup-lua@v3
           with:
             lua-patches: my-great-change.patch;my-small-change.patch
   ```
@@ -525,7 +527,7 @@ In this example, we apply patches provided in the files `my-great-change.patch` 
 
   ```yaml
         - name: Install Lua
-          uses: luau-project/setup-lua@v2
+          uses: luau-project/setup-lua@v3
           with:
             luarocks-patches: my-great-change.patch;my-small-change.patch
   ```
@@ -533,5 +535,41 @@ In this example, we apply patches provided in the files `my-great-change.patch` 
 > [!TIP]
 > 
 > When the patch starts with `http://` or `https://`, `setup-lua` treats it as a remote patch and downloads it automatically. Otherwise, `setup-lua` treats it as a path in the local disk (full path or relative to the current directory).
+
+### Install Lua using mirrors as fallback
+
+By default, `setup-lua` use the website [https://lua.org/](https://lua.org/) to download source code to build Lua. However, from time to time, the website faces network problems, turning the process to download the source code a challenge. Once it happens, Lua authors also provide a temporary mirror to help users to browse the website.
+
+Since version `v3.1.0`, in sequence, `setup-lua` tries to download the source code from
+
+1. [https://lua.org/](https://lua.org/)
+2. [https://www.tecgraf.puc-rio.br/lua/mirror/](https://www.tecgraf.puc-rio.br/lua/mirror/)
+
+You can also provide additional locations as fallback using the input `lua-mirrors` as follows:
+
+  ```yaml
+        - name: Install Lua
+          uses: luau-project/setup-lua@v3
+          with:
+            lua-version: 5.5.1
+            lua-mirrors: https://my-mirror-1.com;https://my-mirror-2.com
+  ```
+
+In case it was not possible to download source code from standard Lua URLs, in the example above, `setup-lua` appends the tarball for version to the URL provided:
+
+1. [https://my-mirror-1.com/lua-5.5.1.tar.gz](https://my-mirror-1.com/lua-5.5.1.tar.gz)
+2. [https://my-mirror-2.com/lua-5.5.1.tar.gz](https://my-mirror-2.com/lua-5.5.1.tar.gz)
+
+It also possible to provide a local path on your system as follows:
+
+  ```yaml
+        - name: Install Lua
+          uses: luau-project/setup-lua@v3
+          with:
+            lua-version: 5.5.1
+            lua-mirrors: path/to/directory/containing/lua/tarballs
+  ```
+
+This way, `setup-lua` tries to get the tarball from the path `path/to/directory/containing/lua/tarballs/lua-5.5.1.tar.gz` after unsuccessful attempts from Lua website.
 
 [Back to home](../)

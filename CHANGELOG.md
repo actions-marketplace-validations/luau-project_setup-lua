@@ -1,3 +1,64 @@
+# Change Log
+
+## setup-lua v3.1.0
+
+* This release adds the possibility to use mirrors as fallback to download Lua source code. By default, `setup-lua` use the website [https://lua.org/](https://lua.org/) and the mirror [https://www.tecgraf.puc-rio.br/lua/mirror/](https://www.tecgraf.puc-rio.br/lua/mirror/) to download source code to build Lua. However, from time to time, the website faces network problems, turning the process to download the source code a challenge. Once it happens, Lua authors also provide a temporary mirror to help users to browse the website. It is also possible to additional locations as fallback using the input `lua-mirrors` as follows:
+
+  ```yaml
+        - name: Install Lua
+          uses: luau-project/setup-lua@v3
+          with:
+            lua-version: 5.5.1
+            lua-mirrors: https://my-mirror-1.com;https://my-mirror-2.com
+  ```
+
+  In case it was not possible to download source code from standard Lua URLs, in the example above, `setup-lua` appends the tarball for version to the URL provided as in [https://my-mirror-1.com/lua-5.5.1.tar.gz](https://my-mirror-1.com/lua-5.5.1.tar.gz) and [https://my-mirror-2.com/lua-5.5.1.tar.gz](https://my-mirror-2.com/lua-5.5.1.tar.gz).
+
+  It also possible to provide a local path on your system as follows:
+
+  ```yaml
+        - name: Install Lua
+          uses: luau-project/setup-lua@v3
+          with:
+            lua-version: 5.5.1
+            lua-mirrors: path/to/directory/containing/lua/tarballs
+  ```
+
+  This way, `setup-lua` tries to get the tarball from the path `path/to/directory/containing/lua/tarballs/lua-5.5.1.tar.gz` after unsuccessful attempts from Lua website.
+
+* Upgrade on dependencies:
+
+  * `undici-types` from version `8.12.3` to `8.12.4`
+
+## setup-lua v3.0.0
+
+> [!IMPORTANT]
+> 
+> **BREAKING CHANGE**: On MSYS2, for some versions of Lua (PUC-Lua 5.1, PUC-Lua 5.2, LuaJIT and OpenResty), we are patching the header `luaconf.h` to align with MSYS2 directories for modules written both in Lua and C:
+>   * Pros:
+>     * Uses the same directory layout as MSYS2 to store Lua modules written both in Lua and C, with direct impact to `LUA_PATH` and `LUA_CPATH` environment variables;
+>     * Allows to use the interpreter without `.exe` extension (e.g.: `lua` rather than `lua.exe`);
+>     * Modules written in Lua (`.lua`) are searched by the interpreter at `.lua/share/lua/5.1` for Lua 5.1, LuaJIT and OpenResty, and `.lua/share/lua/5.2` for Lua 5.2. In older releases (`setup-lua-1.0.0` to `setup-lua-2.0.8`), vanilla paths were used for Lua and LuaJIT at `.lua/lua`;
+>     * Modules written in C (`.c`) are searched by the interpreter at `.lua/lib/lua/5.1` for Lua 5.1, LuaJIT and OpenResty, and `.lua/lib/lua/5.2` for Lua 5.2.
+>   * Cons:
+>     * Breaks compatibility;
+>     * Follows different convensions established by upstream projects [https://lua.org/](https://lua.org/), [https://luajit.org/](https://luajit.org/) and [https://github.com/openresty/luajit2/](https://github.com/openresty/luajit2/).
+
+* This release brings the Lua installation created by `setup-lua` close to the packages `mingw-w64-*-lua51` and `mingw-w64-*-luajit` provided by MSYS2;
+* Update on documents to reflect this new behavior on MSYS2;
+* New CI workflow (`publish.yaml`) to be triggered by the maintainer to publish a new release on GitHub. From now on, versioned zip and tar.gz archives are delivered on each release (e.g.: `setup-lua-3.0.0.zip` and `setup-lua-3.0.0.tar.gz`);
+* Minor refactor on CI workflows to make them safer to string injection in sensible spots;
+* Upgrade on dependencies:
+  * `@actions/cache` from version `6.2.0` to `6.3.0`
+  * `@types/node` from version `26.4.0` to `26.6.6`
+  * `typescript` from version `6.0.2` to `6.0.3`
+  * `undici-types` from version `8.10.0` to `8.12.3`
+
+## setup-lua v2.0.8
+
+* Fixed internal methods that used `where` command on Windows;
+* Improved sysroot guessing for `MinGW-w64` toolchains on Windows. The previous method used to scan the directory tree of the compiler to find Windows-specific files (`windows.h`) to detect the compiler sysroot. Now, it assumes 2 predictable paths for the compiler sysroot: 1) `<compiler-dir>` or 2) `<compiler-dir>\<triplet>`. Thus, there's no chance to run out of memory scanning a huge directory tree anymore.
+
 ## setup-lua v2.0.7
 
 * Fixed a bug that was unable find MinGW-w64 sysroot for compilers with many modules installed and a deep `include` directory. This issue was most likely caused by OOM (out of memory) error traversing a deep directory structure. For the fix, a `maxDepth` of 2 (legacy value was 10) was set to not search deeper than 2 or 3 directories in the compiler tree. The new setting (`maxDepth = 2`) was tested successfully with MinGW-w64 from different providers (`nuwen.net`, `winlibs`, `niXman` and `msys2`).

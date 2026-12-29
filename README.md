@@ -39,7 +39,7 @@ jobs:
         uses: step-security/msvc-dev-cmd@v1
         if: ${{ runner.os == 'Windows' && matrix.toolchain == 'msvc' }}
       - name: Install Lua
-        uses: luau-project/setup-lua@v2
+        uses: luau-project/setup-lua@v3
         with:
           lua-version: ${{ matrix.lua-version }}
       - name: Display the Lua version
@@ -64,6 +64,7 @@ The features listed here are unique to `setup-lua` and are not present on other 
 
 * Installs both Lua (or LuaJIT / OpenResty) `+` LuaRocks in a single step;
 * Applies patches stored locally or remotely to Lua or LuaRocks source code on the fly (see [here](https://github.com/luau-project/lnuminfo/blob/e778a685bc7be0062015bcc42df33ad7ee7a2763/.github/workflows/ci.yml#L296-L300));
+* Allows the download of Lua source code from configurable mirrors or local paths in the system as fallback;
 * Works on Windows inside MinGW-w64 shells on `MSYS2`;
 * Has the same set of features working well on all supported platform (Linux, Windows, macOS, BSDs), with exceptions documented;
 
@@ -83,7 +84,7 @@ In `setup-lua`, the most important inputs are `lua-version` and `luarocks-versio
 
 ```yaml
       - name: Install Lua
-        uses: luau-project/setup-lua@v2
+        uses: luau-project/setup-lua@v3
         with:
           lua-version: 5.3.4
           luarocks-version: 3.12.0
@@ -95,7 +96,7 @@ In order to skip LuaRocks installation, use `none` as the value for the `luarock
 
 ```yaml
       - name: Install Lua
-        uses: luau-project/setup-lua@v2
+        uses: luau-project/setup-lua@v3
         with:
           lua-version: 5.4.7
           luarocks-version: none
@@ -107,7 +108,7 @@ Use the syntax `luajit@ref` with `ref` meaning a branch name, a tag or the `sha`
 
 ```yaml
       - name: Install LuaJIT
-        uses: luau-project/setup-lua@v2
+        uses: luau-project/setup-lua@v3
         with:
           lua-version: luajit@871db2c84ecefd70a850e03a6c340214a81739f0
           luarocks-version: 3.12.1
@@ -119,7 +120,7 @@ Use the syntax `openresty@ref` with `ref` meaning a branch name, a tag or the `s
 
 ```yaml
       - name: Install OpenResty
-        uses: luau-project/setup-lua@v2
+        uses: luau-project/setup-lua@v3
         with:
           lua-version: openresty@v2.1-20250826
           luarocks-version: 3.12.2
@@ -150,7 +151,6 @@ jobs:
           - luajit
           - openresty
         sys:
-          - MINGW64
           - UCRT64
           - CLANG64
     steps:
@@ -164,17 +164,17 @@ jobs:
             cc:p
             make:p
       - name: Download `setup-lua`
-        run: curl -LO "https://github.com/luau-project/setup-lua/archive/refs/tags/v2.tar.gz"
+        run: curl -LO "https://github.com/luau-project/setup-lua/archive/refs/tags/v3.tar.gz"
       - name: Extract `setup-lua`
-        run: tar -xf v2.tar.gz
+        run: tar -xf v3.tar.gz
       - name: Setup Lua
         run: |
           env \
             LUA_VERSION=${{ matrix.lua-version }} \
             "/c/Program Files/nodejs/node.exe" \
-            ./setup-lua-2/dist/cli/index.js
+            ./setup-lua-3/dist/cli/index.js
       - name: Display the Lua version
-        run: lua.exe -v
+        run: lua -v
       - name: Display LuaRocks version
         run: luarocks --version
 ```
@@ -182,7 +182,7 @@ jobs:
 > [!NOTE]
 > 
 > * Without any changes, at the moment, LuaRocks does need a few patches to work nicely on MSYS2. See [here](src/Projects/LuaRocks/Configuration/LuaRocksApplyPatchesTarget.ts) for the list of patches we apply by default to make it work;
-> * When using Lua 5.1, Lua 5.2 and LuaJIT / OpenResty, it is required to use `lua.exe` and not only `lua`. The reason for this is the presence of a `lua` directory inside the `bin` folder. Thus, `bash` tries to execute such `lua` directory as an executable and fails.
+> * Since `setup-lua` version `3.0.0`, for PUC-Lua 5.1, PUC-Lua 5.2, LuaJIT and OpenResty interpreters to work in MSYS2 without `.exe` extension (allow the use of `lua` rather than `lua.exe`), we also patch `luaconf.h`. See the patches applied to `luaconf.h` in [LuaJIT / OpenResty](src/Projects/LuaJit/Configuration/LuaJitApplyPatchesTarget.ts) and [PUC-Lua 5.1 / PUC-Lua 5.2](src/Projects/PucLua/Configuration/PucLuaApplyPatchesTarget.ts).
 
 > [!TIP]
 > 
@@ -198,7 +198,7 @@ jobs:
 
 ```yaml
       - name: Install Lua 5.4.9 (RC1)
-        uses: luau-project/setup-lua@v2
+        uses: luau-project/setup-lua@v3
         with:
           lua-version: 5.4.9-rc1
           luarocks-version: 3.13.0
